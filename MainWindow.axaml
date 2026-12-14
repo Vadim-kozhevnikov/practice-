@@ -1,8 +1,63 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="StudyPractice_Kozhevnikov.MainWindow"
-        Title="StudyPractice_Kozhevnikov"
-        Width="600" Height="450"
+        Title="Характеристики автомобиля"
+        Width="600" Height="420"
         WindowStartupLocation="CenterScreen">
-    <TextBlock Text="Welcome to Avalonia!" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+    <DockPanel Name="RootDockPanel" Margin="20">
+        <TextBlock Name="HeaderText"
+                   DockPanel.Dock="Top"
+                   Text="Характеристики автомобиля"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,14"/>
+
+        <StackPanel Name="ContentPanel" Spacing="10">
+            <Grid Name="InputGrid" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <TextBlock Name="LabelBrand" Grid.Row="0" Grid.Column="0"
+                           Text="Марка автомобиля:" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                <TextBox Name="InputBrand" Grid.Row="0" Grid.Column="1"
+                         Watermark="Например: Toyota Camry" Margin="0,5"/>
+
+                <TextBlock Name="LabelPower" Grid.Row="1" Grid.Column="0"
+                           Text="Мощность двигателя (л.с.):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                <TextBox Name="InputPower" Grid.Row="1" Grid.Column="1"
+                         Watermark="Например: 150" Margin="0,5"/>
+
+                <TextBlock Name="LabelConsumption" Grid.Row="2" Grid.Column="0"
+                           Text="Расход топлива (л/100 км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                <TextBox Name="InputConsumption" Grid.Row="2" Grid.Column="1"
+                         Watermark="Например: 7.5" Margin="0,5"/>
+
+                <TextBlock Name="LabelDistance" Grid.Row="3" Grid.Column="0"
+                           Text="Длина поездки (км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                <TextBox Name="InputDistance" Grid.Row="3" Grid.Column="1"
+                         Watermark="Например: 250" Margin="0,5"/>
+            </Grid>
+
+            <Button Name="CalculateButton"
+                    Content="Рассчитать"
+                    Click="Calculate_Click"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="0,8"
+                    Margin="0,8,0,0"/>
+
+            <Border Name="ResultBorder"
+                    BorderBrush="#CCCCCC"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="10"
+                    Background="#FAFAFA">
+                <TextBlock Name="ResultText"
+                           Text="Результат:"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           Foreground="#1B4F9C"
+                           TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+    </DockPanel>
 </Window>
