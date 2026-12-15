@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="StudyPractice_Kozhevnikov.MainWindow"
         Title="Характеристики автомобиля"
-        Width="600" Height="420"
+        Width="600" Height="560"
         WindowStartupLocation="CenterScreen">
 
     <DockPanel Name="RootDockPanel" Margin="20">
@@ -12,7 +12,7 @@
                    FontSize="19"
                    FontWeight="Bold"
                    HorizontalAlignment="Center"
-                   Margin="0,0,0,14"/>
+                   Margin="0,0,0,12"/>
 
         <StackPanel Name="ContentPanel" Spacing="10">
             <Grid Name="InputGrid" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto,Auto">
@@ -37,13 +37,39 @@
                          Watermark="Например: 250" Margin="0,5"/>
             </Grid>
 
+            <Border Name="OperationBorder"
+                    BorderBrush="#D0D0D0"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="12,8"
+                    Background="#FCFCFC">
+                <StackPanel Name="OperationPanel" Spacing="4">
+                    <TextBlock Name="LabelOperation"
+                               Text="Выберите расчёт:"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,2"/>
+                    <RadioButton Name="RadioPowerKw"
+                                 Content="Перевести мощность двигателя в кВт"
+                                 GroupName="OperationGroup"
+                                 IsChecked="True"/>
+                    <RadioButton Name="RadioTripFuel"
+                                 Content="Рассчитать расход топлива на поездку (л)"
+                                 GroupName="OperationGroup"/>
+                    <RadioButton Name="RadioEconomy"
+                                 Content="Оценить экономичность автомобиля"
+                                 GroupName="OperationGroup"/>
+                    <CheckBox Name="CheckReserve"
+                              Content="Добавить 10% запаса топлива"
+                              Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+
             <Button Name="CalculateButton"
                     Content="Рассчитать"
                     Click="Calculate_Click"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
-                    Padding="0,8"
-                    Margin="0,8,0,0"/>
+                    Padding="0,8"/>
 
             <Border Name="ResultBorder"
                     BorderBrush="#CCCCCC"
