@@ -1,20 +1,89 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="StudyPractice_Kozhevnikov.MainWindow"
+        Name="MainAppWindow"
         Title="Характеристики автомобиля"
-        Width="600" Height="560"
+        Width="620" Height="465"
+        MinWidth="540" MinHeight="430"
         WindowStartupLocation="CenterScreen">
 
-    <DockPanel Name="RootDockPanel" Margin="20">
-        <TextBlock Name="HeaderText"
-                   DockPanel.Dock="Top"
-                   Text="Характеристики автомобиля"
-                   FontSize="19"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"
-                   Margin="0,0,0,12"/>
+    <DockPanel Name="RootDockPanel">
+        <!-- 1. Главное меню с двусторонними привязками (Binding Mode=TwoWay) -->
+        <Menu Name="MainMenu" DockPanel.Dock="Top" Background="#F0F0F0">
+            <MenuItem Name="MenuCalc" Header="Расчёт">
+                <MenuItem Name="MenuChooseOp" Header="Выберите расчёт">
+                    <MenuItem Name="MenuOpPower"
+                              Header="Перевести мощность в кВт"
+                              ToggleType="CheckBox"
+                              IsChecked="{Binding IsChecked, ElementName=ToolPowerBtn, Mode=TwoWay}"/>
+                    <MenuItem Name="MenuOpFuel"
+                              Header="Расход топлива на поездку (л)"
+                              ToggleType="CheckBox"
+                              IsChecked="{Binding IsChecked, ElementName=ToolFuelBtn, Mode=TwoWay}"/>
+                    <MenuItem Name="MenuOpEconomy"
+                              Header="Оценить экономичность"
+                              ToggleType="CheckBox"
+                              IsChecked="{Binding IsChecked, ElementName=ToolEconomyBtn, Mode=TwoWay}"/>
+                </MenuItem>
+                <MenuItem Name="MenuReserve"
+                          Header="Добавить 10% запаса топлива"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding IsChecked, ElementName=ToolReserveBtn, Mode=TwoWay}"/>
+                <Separator/>
+                <MenuItem Name="MenuCalculate" Header="Рассчитать" Click="Calculate_Click"/>
+                <MenuItem Name="MenuClear" Header="Очистить всё" Click="MenuClear_Click"/>
+                <MenuItem Name="MenuSaveExit" Header="Сохранить и выйти" Click="SaveAndExit_Click"/>
+            </MenuItem>
 
-        <StackPanel Name="ContentPanel" Spacing="10">
+            <MenuItem Name="MenuSettings" Header="Настройки">
+                <MenuItem Name="MenuShowToolBar"
+                          Header="Показать панель инструментов"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding IsVisible, ElementName=ToolBarBorder, Mode=TwoWay}"/>
+                <MenuItem Name="MenuWindowSettings" Header="Параметры окна" Click="MenuSettings_Click"/>
+            </MenuItem>
+
+            <MenuItem Name="MenuHelp" Header="Справка">
+                <MenuItem Name="MenuAbout" Header="О программе" Click="MenuAbout_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- 2. Панель инструментов с кнопками-переключателями ToggleButton -->
+        <Border Name="ToolBarBorder"
+                DockPanel.Dock="Top"
+                Background="#E6E6E6"
+                BorderBrush="#CCCCCC"
+                BorderThickness="0,1,0,1"
+                Padding="10,6">
+            <StackPanel Name="ToolBarPanel" Orientation="Horizontal" Spacing="8">
+                <ToggleButton Name="ToolPowerBtn"
+                              Content="Мощность (кВт)"
+                              IsChecked="True"
+                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              Padding="10,5"/>
+                <ToggleButton Name="ToolFuelBtn"
+                              Content="Расход (л)"
+                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              Padding="10,5"/>
+                <ToggleButton Name="ToolEconomyBtn"
+                              Content="Экономичность"
+                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              Padding="10,5"/>
+                <ToggleButton Name="ToolReserveBtn"
+                              Content="Запас +10%"
+                              Padding="10,5"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 3. Основная область ввода данных и результата -->
+        <StackPanel Name="ContentPanel" Margin="20,14,20,16" Spacing="10">
+            <TextBlock Name="HeaderText"
+                       Text="Расчёт характеристик автомобиля"
+                       FontSize="19"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,4"/>
+
             <Grid Name="InputGrid" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto,Auto">
                 <TextBlock Name="LabelBrand" Grid.Row="0" Grid.Column="0"
                            Text="Марка автомобиля:" VerticalAlignment="Center" Margin="0,5,12,5"/>
@@ -37,49 +106,39 @@
                          Watermark="Например: 250" Margin="0,5"/>
             </Grid>
 
-            <Border Name="OperationBorder"
-                    BorderBrush="#D0D0D0"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="12,8"
-                    Background="#FCFCFC">
-                <StackPanel Name="OperationPanel" Spacing="4">
-                    <TextBlock Name="LabelOperation"
-                               Text="Выберите расчёт:"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,2"/>
-                    <RadioButton Name="RadioPowerKw"
-                                 Content="Перевести мощность двигателя в кВт"
-                                 GroupName="OperationGroup"
-                                 IsChecked="True"/>
-                    <RadioButton Name="RadioTripFuel"
-                                 Content="Рассчитать расход топлива на поездку (л)"
-                                 GroupName="OperationGroup"/>
-                    <RadioButton Name="RadioEconomy"
-                                 Content="Оценить экономичность автомобиля"
-                                 GroupName="OperationGroup"/>
-                    <CheckBox Name="CheckReserve"
-                              Content="Добавить 10% запаса топлива"
-                              Margin="0,5,0,0"/>
-                </StackPanel>
-            </Border>
+            <!-- Кнопки управления -->
+            <Grid Name="ActionButtonsGrid" ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,0">
+                <Button Name="CalculateButton"
+                        Grid.Column="0"
+                        Content="Рассчитать"
+                        Click="Calculate_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="12,8"
+                        Margin="0,0,8,0"/>
+                <Button Name="ClearButton"
+                        Grid.Column="1"
+                        Content="Очистить"
+                        Click="MenuClear_Click"
+                        Padding="14,8"
+                        Margin="0,0,8,0"/>
+                <Button Name="SaveExitButton"
+                        Grid.Column="2"
+                        Content="Сохранить и выйти"
+                        Click="SaveAndExit_Click"
+                        Padding="14,8"/>
+            </Grid>
 
-            <Button Name="CalculateButton"
-                    Content="Рассчитать"
-                    Click="Calculate_Click"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    Padding="0,8"/>
-
+            <!-- Область вывода результата / ошибок -->
             <Border Name="ResultBorder"
                     BorderBrush="#CCCCCC"
                     BorderThickness="1"
                     CornerRadius="4"
-                    Padding="10"
+                    Padding="12"
                     Background="#FAFAFA">
                 <TextBlock Name="ResultText"
-                           Text="Результат:"
-                           FontSize="15"
+                           Text="Введите параметры автомобиля, выберите операцию и нажмите «Рассчитать»."
+                           FontSize="14"
                            FontWeight="SemiBold"
                            Foreground="#1B4F9C"
                            TextWrapping="Wrap"/>

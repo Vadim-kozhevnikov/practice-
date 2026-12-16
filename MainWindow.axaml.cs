@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using System;
@@ -11,36 +12,73 @@ public partial class MainWindow : Window
     private const double HorsePowerToKw = 0.7355;
     private const double ReserveMultiplier = 1.10;
 
+    private bool _updatingToggles;
+
     public MainWindow()
     {
         InitializeComponent();
     }
 
+    // Взаимоисключающий выбор одной из трёх операций на панели ToggleButton
+    private void OperationToggle_IsCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        if (_updatingToggles || sender is not ToggleButton changed)
+            return;
+
+        _updatingToggles = true;
+        try
+        {
+            if (changed.IsChecked == true)
+            {
+                if (changed != ToolPowerBtn) ToolPowerBtn.IsChecked = false;
+                if (changed != ToolFuelBtn) ToolFuelBtn.IsChecked = false;
+                if (changed != ToolEconomyBtn) ToolEconomyBtn.IsChecked = false;
+            }
+            else if (ToolPowerBtn.IsChecked != true
+                     && ToolFuelBtn.IsChecked != true
+                     && ToolEconomyBtn.IsChecked != true)
+            {
+                // Не допускаем состояния, когда не выбрана ни одна операция
+                changed.IsChecked = true;
+            }
+        }
+        finally
+        {
+            _updatingToggles = false;
+        }
+    }
+
     private void Calculate_Click(object? sender, RoutedEventArgs e)
     {
+        TryPerformCalculation(out _);
+    }
+
+    private bool TryPerformCalculation(out string resultMessage)
+    {
+        resultMessage = string.Empty;
+
         string brand = (InputBrand.Text ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(brand))
         {
             ShowError("Укажите марку автомобиля.");
-            return;
+            return false;
         }
 
         if (!TryParsePositiveDouble(InputPower.Text, "Мощность двигателя (л.с.)", out double powerHp))
-            return;
+            return false;
         if (!TryParsePositiveDouble(InputConsumption.Text, "Расход топлива (л/100 км)", out double consumption))
-            return;
+            return false;
         if (!TryParsePositiveDouble(InputDistance.Text, "Длина поездки (км)", out double distance))
-            return;
+            return false;
 
-        bool addReserve = CheckReserve.IsChecked == true;
-        string resultMessage;
+        bool addReserve = ToolReserveBtn.IsChecked == true;
 
-        if (RadioPowerKw.IsChecked == true)
+        if (ToolPowerBtn.IsChecked == true)
         {
             double powerKw = Math.Round(powerHp * HorsePowerToKw, 2, MidpointRounding.AwayFromZero);
             resultMessage = $"Автомобиль: {brand}\nМощность двигателя: {powerHp:F1} л.с. = {powerKw:F2} кВт";
         }
-        else if (RadioTripFuel.IsChecked == true)
+        else if (ToolFuelBtn.IsChecked == true)
         {
             double baseFuel = Math.Round(consumption * distance / 100.0, 2, MidpointRounding.AwayFromZero);
             if (addReserve)
@@ -70,7 +108,29 @@ public partial class MainWindow : Window
         }
 
         ShowSuccess(resultMessage);
+        return true;
     }
+
+    private void MenuClear_Click(object? sender, RoutedEventArgs e)
+    {
+        InputBrand.Text = string.Empty;
+        InputPower.Text = string.Empty;
+        InputConsumption.Text = string.Empty;
+        InputDistance.Text = string.Empty;
+
+        ToolPowerBtn.IsChecked = true;
+        ToolReserveBtn.IsChecked = false;
+
+        ResultText.Foreground = new SolidColorBrush(Color.Parse("#1B4F9C"));
+        ResultText.Text = "Поля очищены. Введите новые параметры автомобиля.";
+        ResultBorder.Background = new SolidColorBrush(Color.Parse("#FAFAFA"));
+        ResultBorder.BorderBrush = new SolidColorBrush(Color.Parse("#CCCCCC"));
+    }
+
+    // Временные заглушки (будут реализованы на этапе 5)
+    private void SaveAndExit_Click(object? sender, RoutedEventArgs e) => Close();
+    private void MenuSettings_Click(object? sender, RoutedEventArgs e) { }
+    private void MenuAbout_Click(object? sender, RoutedEventArgs e) { }
 
     private bool TryParsePositiveDouble(string? rawText, string fieldName, out double value)
     {
