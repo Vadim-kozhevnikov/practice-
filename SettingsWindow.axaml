@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="StudyPractice_Kozhevnikov.SettingsWindow"
+        Name="SettingsAppWindow"
+        Title="Параметры окна"
+        Width="370" Height="390"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Name="SettingsRootPanel" Margin="18" Spacing="6">
+        <TextBlock Name="ColorGroupTitle"
+                   Text="Цвет фона главного окна:"
+                   FontWeight="Bold"/>
+        <RadioButton Name="RadioColorWhite"
+                     Content="Белый"
+                     GroupName="ColorGroup"
+                     IsChecked="True"/>
+        <RadioButton Name="RadioColorLightGray"
+                     Content="Светло-серый"
+                     GroupName="ColorGroup"/>
+        <RadioButton Name="RadioColorLightBlue"
+                     Content="Голубой"
+                     GroupName="ColorGroup"/>
+
+        <TextBlock Name="WidthGroupTitle"
+                   Text="Ширина главного окна:"
+                   FontWeight="Bold"
+                   Margin="0,8,0,0"/>
+        <RadioButton Name="RadioWidthCompact"
+                     Content="Компактная (560 px)"
+                     GroupName="WidthGroup"/>
+        <RadioButton Name="RadioWidthNormal"
+                     Content="Обычная (620 px)"
+                     GroupName="WidthGroup"
+                     IsChecked="True"/>
+        <RadioButton Name="RadioWidthWide"
+                     Content="Широкая (800 px)"
+                     GroupName="WidthGroup"/>
+
+        <StackPanel Name="SettingsButtonsPanel"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="10"
+                    Margin="0,12,0,0">
+            <Button Name="ApplyButton"
+                    Content="Применить"
+                    Click="Apply_Click"
+                    Width="105"
+                    HorizontalContentAlignment="Center"/>
+            <Button Name="CancelButton"
+                    Content="Отмена"
+                    Click="Cancel_Click"
+                    Width="95"
+                    HorizontalContentAlignment="Center"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
