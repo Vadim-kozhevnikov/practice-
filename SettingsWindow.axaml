@@ -3,6 +3,7 @@
         x:Class="StudyPractice_Kozhevnikov.SettingsWindow"
         Name="SettingsAppWindow"
         Title="Параметры окна"
+        Icon="avares://StudyPractice_Kozhevnikov/Assets/app.ico"
         Width="370" Height="390"
         CanResize="False"
         WindowStartupLocation="CenterOwner">

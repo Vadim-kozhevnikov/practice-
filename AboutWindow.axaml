@@ -3,6 +3,7 @@
         x:Class="StudyPractice_Kozhevnikov.AboutWindow"
         Name="AboutAppWindow"
         Title="О программе"
+        Icon="avares://StudyPractice_Kozhevnikov/Assets/app.ico"
         Width="440" Height="320"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
@@ -32,7 +33,8 @@
                            Text="Разработчик: Кожевников Вадим Евгеньевич"
                            FontWeight="SemiBold"/>
                 <TextBlock Name="AboutGroupText"
-                           Text="ЛГУ им. А. С. Пушкина (Колледж) • 3 курс, гр. 24-1387-1 • 2026"/>
+                           Text="ЛГУ им. А. С. Пушкина (Колледж), 3 курс, гр. 24-1387-1 (2026)"
+                           TextWrapping="Wrap"/>
                 <TextBlock Name="AboutInstructionText"
                            Text="Инструкция: введите параметры автомобиля, выберите операцию в меню «Расчёт» или на панели инструментов и нажмите «Рассчитать». Кнопка «Сохранить и выйти» дописывает результат в файл results.txt."
                            TextWrapping="Wrap"

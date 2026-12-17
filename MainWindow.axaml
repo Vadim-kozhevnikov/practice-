@@ -3,6 +3,7 @@
         x:Class="StudyPractice_Kozhevnikov.MainWindow"
         Name="MainAppWindow"
         Title="Характеристики автомобиля"
+        Icon="avares://StudyPractice_Kozhevnikov/Assets/app.ico"
         Width="620" Height="465"
         MinWidth="540" MinHeight="430"
         WindowStartupLocation="CenterScreen">
