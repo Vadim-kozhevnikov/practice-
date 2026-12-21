@@ -9,30 +9,28 @@
         WindowStartupLocation="CenterScreen">
 
     <DockPanel Name="RootDockPanel">
-        <!-- 1. Главное меню с двусторонними привязками (Binding Mode=TwoWay) -->
+        <!-- 1. Главное меню (двусторонние привязки к ViewModel) -->
         <Menu Name="MainMenu" DockPanel.Dock="Top" Background="#F0F0F0">
             <MenuItem Name="MenuCalc" Header="Расчёт">
                 <MenuItem Name="MenuChooseOp" Header="Выберите расчёт">
                     <MenuItem Name="MenuOpPower"
                               Header="Перевести мощность в кВт"
                               ToggleType="CheckBox"
-                              IsChecked="{Binding IsChecked, ElementName=ToolPowerBtn, Mode=TwoWay}"/>
+                              IsChecked="{Binding IsPowerMode, Mode=TwoWay}"/>
                     <MenuItem Name="MenuOpFuel"
                               Header="Расход топлива на поездку (л)"
                               ToggleType="CheckBox"
-                              IsChecked="{Binding IsChecked, ElementName=ToolFuelBtn, Mode=TwoWay}"/>
+                              IsChecked="{Binding IsFuelMode, Mode=TwoWay}"/>
                     <MenuItem Name="MenuOpEconomy"
                               Header="Оценить экономичность"
                               ToggleType="CheckBox"
-                              IsChecked="{Binding IsChecked, ElementName=ToolEconomyBtn, Mode=TwoWay}"/>
+                              IsChecked="{Binding IsEconomyMode, Mode=TwoWay}"/>
                 </MenuItem>
                 <MenuItem Name="MenuReserve"
                           Header="Добавить 10% запаса топлива"
                           ToggleType="CheckBox"
-                          IsChecked="{Binding IsChecked, ElementName=ToolReserveBtn, Mode=TwoWay}"/>
+                          IsChecked="{Binding AddReserve, Mode=TwoWay}"/>
                 <Separator/>
-                <MenuItem Name="MenuCalculate" Header="Рассчитать" Click="Calculate_Click"/>
-                <MenuItem Name="MenuClear" Header="Очистить всё" Click="MenuClear_Click"/>
                 <MenuItem Name="MenuSaveExit" Header="Сохранить и выйти" Click="SaveAndExit_Click"/>
             </MenuItem>
 
@@ -40,18 +38,15 @@
                 <MenuItem Name="MenuShowToolBar"
                           Header="Показать панель инструментов"
                           ToggleType="CheckBox"
-                          IsChecked="{Binding IsVisible, ElementName=ToolBarBorder, Mode=TwoWay}"/>
+                          IsChecked="{Binding IsToolBarVisible, Mode=TwoWay}"/>
                 <MenuItem Name="MenuWindowSettings" Header="Параметры окна" Click="MenuSettings_Click"/>
-            </MenuItem>
-
-            <MenuItem Name="MenuHelp" Header="Справка">
-                <MenuItem Name="MenuAbout" Header="О программе" Click="MenuAbout_Click"/>
             </MenuItem>
         </Menu>
 
-        <!-- 2. Панель инструментов с кнопками-переключателями ToggleButton -->
+        <!-- 2. Панель инструментов с кнопками ToggleButton -->
         <Border Name="ToolBarBorder"
                 DockPanel.Dock="Top"
+                IsVisible="{Binding IsToolBarVisible}"
                 Background="#E6E6E6"
                 BorderBrush="#CCCCCC"
                 BorderThickness="0,1,0,1"
@@ -59,24 +54,24 @@
             <StackPanel Name="ToolBarPanel" Orientation="Horizontal" Spacing="8">
                 <ToggleButton Name="ToolPowerBtn"
                               Content="Мощность (кВт)"
-                              IsChecked="True"
-                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              IsChecked="{Binding IsPowerMode, Mode=TwoWay}"
                               Padding="10,5"/>
                 <ToggleButton Name="ToolFuelBtn"
                               Content="Расход (л)"
-                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              IsChecked="{Binding IsFuelMode, Mode=TwoWay}"
                               Padding="10,5"/>
                 <ToggleButton Name="ToolEconomyBtn"
                               Content="Экономичность"
-                              IsCheckedChanged="OperationToggle_IsCheckedChanged"
+                              IsChecked="{Binding IsEconomyMode, Mode=TwoWay}"
                               Padding="10,5"/>
                 <ToggleButton Name="ToolReserveBtn"
                               Content="Запас +10%"
+                              IsChecked="{Binding AddReserve, Mode=TwoWay}"
                               Padding="10,5"/>
             </StackPanel>
         </Border>
 
-        <!-- 3. Основная область ввода данных и результата -->
+        <!-- 3. Основная область ввода данных и автоматического расчёта -->
         <StackPanel Name="ContentPanel" Margin="20,14,20,16" Spacing="10">
             <TextBlock Name="HeaderText"
                        Text="Расчёт характеристик автомобиля"
@@ -89,61 +84,53 @@
                 <TextBlock Name="LabelBrand" Grid.Row="0" Grid.Column="0"
                            Text="Марка автомобиля:" VerticalAlignment="Center" Margin="0,5,12,5"/>
                 <TextBox Name="InputBrand" Grid.Row="0" Grid.Column="1"
+                         Text="{Binding Brand, Mode=TwoWay}"
                          Watermark="Например: Toyota Camry" Margin="0,5"/>
 
                 <TextBlock Name="LabelPower" Grid.Row="1" Grid.Column="0"
                            Text="Мощность двигателя (л.с.):" VerticalAlignment="Center" Margin="0,5,12,5"/>
                 <TextBox Name="InputPower" Grid.Row="1" Grid.Column="1"
+                         Text="{Binding PowerText, Mode=TwoWay}"
                          Watermark="Например: 150" Margin="0,5"/>
 
                 <TextBlock Name="LabelConsumption" Grid.Row="2" Grid.Column="0"
                            Text="Расход топлива (л/100 км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
                 <TextBox Name="InputConsumption" Grid.Row="2" Grid.Column="1"
+                         Text="{Binding ConsumptionText, Mode=TwoWay}"
                          Watermark="Например: 7.5" Margin="0,5"/>
 
                 <TextBlock Name="LabelDistance" Grid.Row="3" Grid.Column="0"
                            Text="Длина поездки (км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
                 <TextBox Name="InputDistance" Grid.Row="3" Grid.Column="1"
+                         Text="{Binding DistanceText, Mode=TwoWay}"
                          Watermark="Например: 250" Margin="0,5"/>
             </Grid>
 
-            <!-- Кнопки управления -->
-            <Grid Name="ActionButtonsGrid" ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,0">
-                <Button Name="CalculateButton"
-                        Grid.Column="0"
-                        Content="Рассчитать"
-                        Click="Calculate_Click"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        Padding="12,8"
-                        Margin="0,0,8,0"/>
-                <Button Name="ClearButton"
-                        Grid.Column="1"
-                        Content="Очистить"
-                        Click="MenuClear_Click"
-                        Padding="14,8"
-                        Margin="0,0,8,0"/>
-                <Button Name="SaveExitButton"
-                        Grid.Column="2"
-                        Content="Сохранить и выйти"
-                        Click="SaveAndExit_Click"
-                        Padding="14,8"/>
-            </Grid>
-
-            <!-- Область вывода результата / ошибок -->
+            <!-- Область автоматического вывода результата / ошибок -->
             <Border Name="ResultBorder"
-                    BorderBrush="#CCCCCC"
+                    BorderBrush="{Binding ResultBorder}"
                     BorderThickness="1"
                     CornerRadius="4"
                     Padding="12"
-                    Background="#FAFAFA">
+                    Background="{Binding ResultBackground}"
+                    Margin="0,4,0,0">
                 <TextBlock Name="ResultText"
-                           Text="Введите параметры автомобиля, выберите операцию и нажмите «Рассчитать»."
+                           Text="{Binding ResultText}"
                            FontSize="14"
                            FontWeight="SemiBold"
-                           Foreground="#1B4F9C"
+                           Foreground="{Binding ResultColor}"
                            TextWrapping="Wrap"/>
             </Border>
+
+            <!-- Кнопка сохранения результата и выхода -->
+            <Button Name="SaveExitButton"
+                    Content="Сохранить и выйти"
+                    Click="SaveAndExit_Click"
+                    HorizontalAlignment="Center"
+                    HorizontalContentAlignment="Center"
+                    Width="210"
+                    Padding="14,8"
+                    Margin="0,4,0,0"/>
         </StackPanel>
     </DockPanel>
 </Window>
