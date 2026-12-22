@@ -8,129 +8,210 @@
         MinWidth="540" MinHeight="430"
         WindowStartupLocation="CenterScreen">
 
-    <DockPanel Name="RootDockPanel">
-        <!-- 1. Главное меню (двусторонние привязки к ViewModel) -->
-        <Menu Name="MainMenu" DockPanel.Dock="Top" Background="#F0F0F0">
-            <MenuItem Name="MenuCalc" Header="Расчёт">
-                <MenuItem Name="MenuChooseOp" Header="Выберите расчёт">
-                    <MenuItem Name="MenuOpPower"
-                              Header="Перевести мощность в кВт"
-                              ToggleType="CheckBox"
-                              IsChecked="{Binding IsPowerMode, Mode=TwoWay}"/>
-                    <MenuItem Name="MenuOpFuel"
-                              Header="Расход топлива на поездку (л)"
-                              ToggleType="CheckBox"
-                              IsChecked="{Binding IsFuelMode, Mode=TwoWay}"/>
-                    <MenuItem Name="MenuOpEconomy"
-                              Header="Оценить экономичность"
-                              ToggleType="CheckBox"
-                              IsChecked="{Binding IsEconomyMode, Mode=TwoWay}"/>
-                </MenuItem>
-                <MenuItem Name="MenuReserve"
-                          Header="Добавить 10% запаса топлива"
-                          ToggleType="CheckBox"
-                          IsChecked="{Binding AddReserve, Mode=TwoWay}"/>
-                <Separator/>
-                <MenuItem Name="MenuSaveExit" Header="Сохранить и выйти" Click="SaveAndExit_Click"/>
-            </MenuItem>
+    <!-- Вся разметка построена строго на Grid, StackPanel, Border, Button, TextBlock и TextBox -->
+    <Grid Name="MainGrid">
+        <Grid Name="LayoutGrid" RowDefinitions="Auto,Auto,*">
+            <!-- 1. Верхняя панель меню (Border + StackPanel + Button) -->
+            <Border Name="MenuBarBorder"
+                    Grid.Row="0"
+                    Background="#F0F0F0"
+                    BorderBrush="#D0D0D0"
+                    BorderThickness="0,0,0,1"
+                    Padding="6,4">
+                <StackPanel Name="MenuBarPanel" Orientation="Horizontal" Spacing="4">
+                    <Button Name="MenuCalcButton"
+                            Content="Расчёт"
+                            Click="ToggleCalcMenu_Click"
+                            Background="{Binding CalcMenuBtnBg}"
+                            Padding="10,4"/>
+                    <Button Name="MenuSettingsButton"
+                            Content="Настройки"
+                            Click="ToggleSettingsMenu_Click"
+                            Background="{Binding SettingsMenuBtnBg}"
+                            Padding="10,4"/>
+                </StackPanel>
+            </Border>
 
-            <MenuItem Name="MenuSettings" Header="Настройки">
-                <MenuItem Name="MenuShowToolBar"
-                          Header="Показать панель инструментов"
-                          ToggleType="CheckBox"
-                          IsChecked="{Binding IsToolBarVisible, Mode=TwoWay}"/>
-                <MenuItem Name="MenuWindowSettings" Header="Параметры окна" Click="MenuSettings_Click"/>
-            </MenuItem>
-        </Menu>
+            <!-- 2. Панель инструментов (Border + StackPanel + Button) -->
+            <Border Name="ToolBarBorder"
+                    Grid.Row="1"
+                    IsVisible="{Binding IsToolBarVisible}"
+                    Background="#E6E6E6"
+                    BorderBrush="#CCCCCC"
+                    BorderThickness="0,0,0,1"
+                    Padding="10,6">
+                <StackPanel Name="ToolBarPanel" Orientation="Horizontal" Spacing="8">
+                    <Button Name="ToolPowerBtn"
+                            Content="Мощность (кВт)"
+                            Click="SelectPower_Click"
+                            Background="{Binding PowerBtnBg}"
+                            Foreground="{Binding PowerBtnFg}"
+                            Padding="10,5"/>
+                    <Button Name="ToolFuelBtn"
+                            Content="Расход (л)"
+                            Click="SelectFuel_Click"
+                            Background="{Binding FuelBtnBg}"
+                            Foreground="{Binding FuelBtnFg}"
+                            Padding="10,5"/>
+                    <Button Name="ToolEconomyBtn"
+                            Content="Экономичность"
+                            Click="SelectEconomy_Click"
+                            Background="{Binding EconomyBtnBg}"
+                            Foreground="{Binding EconomyBtnFg}"
+                            Padding="10,5"/>
+                    <Button Name="ToolReserveBtn"
+                            Content="Запас +10%"
+                            Click="ToggleReserve_Click"
+                            Background="{Binding ReserveBtnBg}"
+                            Foreground="{Binding ReserveBtnFg}"
+                            Padding="10,5"/>
+                </StackPanel>
+            </Border>
 
-        <!-- 2. Панель инструментов с кнопками ToggleButton -->
-        <Border Name="ToolBarBorder"
-                DockPanel.Dock="Top"
-                IsVisible="{Binding IsToolBarVisible}"
-                Background="#E6E6E6"
-                BorderBrush="#CCCCCC"
-                BorderThickness="0,1,0,1"
-                Padding="10,6">
-            <StackPanel Name="ToolBarPanel" Orientation="Horizontal" Spacing="8">
-                <ToggleButton Name="ToolPowerBtn"
-                              Content="Мощность (кВт)"
-                              IsChecked="{Binding IsPowerMode, Mode=TwoWay}"
-                              Padding="10,5"/>
-                <ToggleButton Name="ToolFuelBtn"
-                              Content="Расход (л)"
-                              IsChecked="{Binding IsFuelMode, Mode=TwoWay}"
-                              Padding="10,5"/>
-                <ToggleButton Name="ToolEconomyBtn"
-                              Content="Экономичность"
-                              IsChecked="{Binding IsEconomyMode, Mode=TwoWay}"
-                              Padding="10,5"/>
-                <ToggleButton Name="ToolReserveBtn"
-                              Content="Запас +10%"
-                              IsChecked="{Binding AddReserve, Mode=TwoWay}"
-                              Padding="10,5"/>
+            <!-- 3. Основная область ввода данных и автоматического расчёта -->
+            <StackPanel Name="ContentPanel" Grid.Row="2" Margin="20,14,20,16" Spacing="10">
+                <TextBlock Name="HeaderText"
+                           Text="Расчёт характеристик автомобиля"
+                           FontSize="19"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,4"/>
+
+                <Grid Name="InputGrid" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <TextBlock Name="LabelBrand" Grid.Row="0" Grid.Column="0"
+                               Text="Марка автомобиля:" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                    <TextBox Name="InputBrand" Grid.Row="0" Grid.Column="1"
+                             Text="{Binding Brand, Mode=TwoWay}"
+                             Watermark="Например: Toyota Camry" Margin="0,5"/>
+
+                    <TextBlock Name="LabelPower" Grid.Row="1" Grid.Column="0"
+                               Text="Мощность двигателя (л.с.):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                    <TextBox Name="InputPower" Grid.Row="1" Grid.Column="1"
+                             Text="{Binding PowerText, Mode=TwoWay}"
+                             Watermark="Например: 150" Margin="0,5"/>
+
+                    <TextBlock Name="LabelConsumption" Grid.Row="2" Grid.Column="0"
+                               Text="Расход топлива (л/100 км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                    <TextBox Name="InputConsumption" Grid.Row="2" Grid.Column="1"
+                             Text="{Binding ConsumptionText, Mode=TwoWay}"
+                             Watermark="Например: 7.5" Margin="0,5"/>
+
+                    <TextBlock Name="LabelDistance" Grid.Row="3" Grid.Column="0"
+                               Text="Длина поездки (км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
+                    <TextBox Name="InputDistance" Grid.Row="3" Grid.Column="1"
+                             Text="{Binding DistanceText, Mode=TwoWay}"
+                             Watermark="Например: 250" Margin="0,5"/>
+                </Grid>
+
+                <!-- Область автоматического вывода результата / ошибок -->
+                <Border Name="ResultBorder"
+                        BorderBrush="{Binding ResultBorder}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="12"
+                        Background="{Binding ResultBackground}"
+                        Margin="0,4,0,0">
+                    <TextBlock Name="ResultText"
+                               Text="{Binding ResultText}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{Binding ResultColor}"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Кнопка сохранения результата и выхода -->
+                <Button Name="SaveExitButton"
+                        Content="Сохранить и выйти"
+                        Click="SaveAndExit_Click"
+                        HorizontalAlignment="Center"
+                        HorizontalContentAlignment="Center"
+                        Width="210"
+                        Padding="14,8"
+                        Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Выпадающая панель меню «Расчёт» (Border + StackPanel + Button) -->
+        <Border Name="CalcMenuPopup"
+                IsVisible="{Binding IsCalcMenuOpen}"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="6,35,0,0"
+                Width="310"
+                Background="#FAFAFA"
+                BorderBrush="#BDBDBD"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="4">
+            <StackPanel Name="CalcMenuPanel" Spacing="2">
+                <Button Name="MenuOpPower"
+                        Content="{Binding MenuPowerLabel}"
+                        Click="SelectPower_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+                <Button Name="MenuOpFuel"
+                        Content="{Binding MenuFuelLabel}"
+                        Click="SelectFuel_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+                <Button Name="MenuOpEconomy"
+                        Content="{Binding MenuEconomyLabel}"
+                        Click="SelectEconomy_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+                <Border Name="CalcMenuDivider1" Height="1" Background="#D8D8D8" Margin="6,2"/>
+                <Button Name="MenuReserve"
+                        Content="{Binding MenuReserveLabel}"
+                        Click="ToggleReserve_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+                <Border Name="CalcMenuDivider2" Height="1" Background="#D8D8D8" Margin="6,2"/>
+                <Button Name="MenuSaveExit"
+                        Content="     Сохранить и выйти"
+                        Click="SaveAndExit_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
             </StackPanel>
         </Border>
 
-        <!-- 3. Основная область ввода данных и автоматического расчёта -->
-        <StackPanel Name="ContentPanel" Margin="20,14,20,16" Spacing="10">
-            <TextBlock Name="HeaderText"
-                       Text="Расчёт характеристик автомобиля"
-                       FontSize="19"
-                       FontWeight="Bold"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,4"/>
-
-            <Grid Name="InputGrid" ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto,Auto">
-                <TextBlock Name="LabelBrand" Grid.Row="0" Grid.Column="0"
-                           Text="Марка автомобиля:" VerticalAlignment="Center" Margin="0,5,12,5"/>
-                <TextBox Name="InputBrand" Grid.Row="0" Grid.Column="1"
-                         Text="{Binding Brand, Mode=TwoWay}"
-                         Watermark="Например: Toyota Camry" Margin="0,5"/>
-
-                <TextBlock Name="LabelPower" Grid.Row="1" Grid.Column="0"
-                           Text="Мощность двигателя (л.с.):" VerticalAlignment="Center" Margin="0,5,12,5"/>
-                <TextBox Name="InputPower" Grid.Row="1" Grid.Column="1"
-                         Text="{Binding PowerText, Mode=TwoWay}"
-                         Watermark="Например: 150" Margin="0,5"/>
-
-                <TextBlock Name="LabelConsumption" Grid.Row="2" Grid.Column="0"
-                           Text="Расход топлива (л/100 км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
-                <TextBox Name="InputConsumption" Grid.Row="2" Grid.Column="1"
-                         Text="{Binding ConsumptionText, Mode=TwoWay}"
-                         Watermark="Например: 7.5" Margin="0,5"/>
-
-                <TextBlock Name="LabelDistance" Grid.Row="3" Grid.Column="0"
-                           Text="Длина поездки (км):" VerticalAlignment="Center" Margin="0,5,12,5"/>
-                <TextBox Name="InputDistance" Grid.Row="3" Grid.Column="1"
-                         Text="{Binding DistanceText, Mode=TwoWay}"
-                         Watermark="Например: 250" Margin="0,5"/>
-            </Grid>
-
-            <!-- Область автоматического вывода результата / ошибок -->
-            <Border Name="ResultBorder"
-                    BorderBrush="{Binding ResultBorder}"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="12"
-                    Background="{Binding ResultBackground}"
-                    Margin="0,4,0,0">
-                <TextBlock Name="ResultText"
-                           Text="{Binding ResultText}"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="{Binding ResultColor}"
-                           TextWrapping="Wrap"/>
-            </Border>
-
-            <!-- Кнопка сохранения результата и выхода -->
-            <Button Name="SaveExitButton"
-                    Content="Сохранить и выйти"
-                    Click="SaveAndExit_Click"
-                    HorizontalAlignment="Center"
-                    HorizontalContentAlignment="Center"
-                    Width="210"
-                    Padding="14,8"
-                    Margin="0,4,0,0"/>
-        </StackPanel>
-    </DockPanel>
+        <!-- Выпадающая панель меню «Настройки» (Border + StackPanel + Button) -->
+        <Border Name="SettingsMenuPopup"
+                IsVisible="{Binding IsSettingsMenuOpen}"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="82,35,0,0"
+                Width="315"
+                Background="#FAFAFA"
+                BorderBrush="#BDBDBD"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="4">
+            <StackPanel Name="SettingsMenuPanel" Spacing="2">
+                <Button Name="MenuShowToolBar"
+                        Content="{Binding MenuToolBarLabel}"
+                        Click="ToggleToolBar_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+                <Button Name="MenuWindowSettings"
+                        Content="     Параметры окна"
+                        Click="MenuSettings_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        Padding="8,5"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>

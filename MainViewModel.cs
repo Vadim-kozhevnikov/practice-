@@ -11,6 +11,10 @@ public class MainViewModel : INotifyPropertyChanged
     private const double HorsePowerToKw = 0.7355;
     private const double ReserveMultiplier = 1.10;
 
+    private static readonly IBrush ActiveBg = new SolidColorBrush(Color.Parse("#0078D4"));
+    private static readonly IBrush InactiveBg = new SolidColorBrush(Color.Parse("#D0D0D0"));
+    private static readonly IBrush MenuOpenBg = new SolidColorBrush(Color.Parse("#D6E6F5"));
+
     private string _brand = string.Empty;
     private string _powerText = string.Empty;
     private string _consumptionText = string.Empty;
@@ -21,6 +25,8 @@ public class MainViewModel : INotifyPropertyChanged
     private bool _isEconomyMode;
     private bool _addReserve;
     private bool _isToolBarVisible = true;
+    private bool _isCalcMenuOpen;
+    private bool _isSettingsMenuOpen;
 
     private string _resultText = "Введите параметры автомобиля для автоматического расчёта.";
     private IBrush _resultColor = new SolidColorBrush(Color.Parse("#1B4F9C"));
@@ -55,78 +61,68 @@ public class MainViewModel : INotifyPropertyChanged
         set { _distanceText = value ?? string.Empty; OnPropertyChanged(); Recalculate(); }
     }
 
-    public bool IsPowerMode
-    {
-        get => _isPowerMode;
-        set
-        {
-            if (value)
-            {
-                _isPowerMode = true;
-                _isFuelMode = false;
-                _isEconomyMode = false;
-                NotifyModesChanged();
-                Recalculate();
-            }
-            else if (!_isFuelMode && !_isEconomyMode)
-            {
-                // Нельзя отключить все режимы сразу
-                OnPropertyChanged();
-            }
-        }
-    }
-
-    public bool IsFuelMode
-    {
-        get => _isFuelMode;
-        set
-        {
-            if (value)
-            {
-                _isPowerMode = false;
-                _isFuelMode = true;
-                _isEconomyMode = false;
-                NotifyModesChanged();
-                Recalculate();
-            }
-            else if (!_isPowerMode && !_isEconomyMode)
-            {
-                OnPropertyChanged();
-            }
-        }
-    }
-
-    public bool IsEconomyMode
-    {
-        get => _isEconomyMode;
-        set
-        {
-            if (value)
-            {
-                _isPowerMode = false;
-                _isFuelMode = false;
-                _isEconomyMode = true;
-                NotifyModesChanged();
-                Recalculate();
-            }
-            else if (!_isPowerMode && !_isFuelMode)
-            {
-                OnPropertyChanged();
-            }
-        }
-    }
-
-    public bool AddReserve
-    {
-        get => _addReserve;
-        set { _addReserve = value; OnPropertyChanged(); Recalculate(); }
-    }
+    public bool IsPowerMode => _isPowerMode;
+    public bool IsFuelMode => _isFuelMode;
+    public bool IsEconomyMode => _isEconomyMode;
+    public bool AddReserve => _addReserve;
 
     public bool IsToolBarVisible
     {
         get => _isToolBarVisible;
-        set { _isToolBarVisible = value; OnPropertyChanged(); }
+        set
+        {
+            _isToolBarVisible = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(MenuToolBarLabel));
+        }
     }
+
+    public bool IsCalcMenuOpen
+    {
+        get => _isCalcMenuOpen;
+        set
+        {
+            _isCalcMenuOpen = value;
+            if (value) _isSettingsMenuOpen = false;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsSettingsMenuOpen));
+            OnPropertyChanged(nameof(CalcMenuBtnBg));
+            OnPropertyChanged(nameof(SettingsMenuBtnBg));
+        }
+    }
+
+    public bool IsSettingsMenuOpen
+    {
+        get => _isSettingsMenuOpen;
+        set
+        {
+            _isSettingsMenuOpen = value;
+            if (value) _isCalcMenuOpen = false;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsCalcMenuOpen));
+            OnPropertyChanged(nameof(CalcMenuBtnBg));
+            OnPropertyChanged(nameof(SettingsMenuBtnBg));
+        }
+    }
+
+    // Цвета и подписи кнопок меню и панели инструментов (синхронизация через привязки)
+    public IBrush CalcMenuBtnBg => _isCalcMenuOpen ? MenuOpenBg : Brushes.Transparent;
+    public IBrush SettingsMenuBtnBg => _isSettingsMenuOpen ? MenuOpenBg : Brushes.Transparent;
+
+    public IBrush PowerBtnBg => _isPowerMode ? ActiveBg : InactiveBg;
+    public IBrush PowerBtnFg => _isPowerMode ? Brushes.White : Brushes.Black;
+    public IBrush FuelBtnBg => _isFuelMode ? ActiveBg : InactiveBg;
+    public IBrush FuelBtnFg => _isFuelMode ? Brushes.White : Brushes.Black;
+    public IBrush EconomyBtnBg => _isEconomyMode ? ActiveBg : InactiveBg;
+    public IBrush EconomyBtnFg => _isEconomyMode ? Brushes.White : Brushes.Black;
+    public IBrush ReserveBtnBg => _addReserve ? ActiveBg : InactiveBg;
+    public IBrush ReserveBtnFg => _addReserve ? Brushes.White : Brushes.Black;
+
+    public string MenuPowerLabel => (_isPowerMode ? "✓  " : "     ") + "Перевести мощность в кВт";
+    public string MenuFuelLabel => (_isFuelMode ? "✓  " : "     ") + "Расход топлива на поездку (л)";
+    public string MenuEconomyLabel => (_isEconomyMode ? "✓  " : "     ") + "Оценить экономичность";
+    public string MenuReserveLabel => (_addReserve ? "✓  " : "     ") + "Добавить 10% запаса топлива";
+    public string MenuToolBarLabel => (_isToolBarVisible ? "✓  " : "     ") + "Показать панель инструментов";
 
     public string ResultText
     {
@@ -150,6 +146,46 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _resultBorder;
         private set { _resultBorder = value; OnPropertyChanged(); }
+    }
+
+    public void SelectMode(string mode)
+    {
+        _isPowerMode = mode == "Power";
+        _isFuelMode = mode == "Fuel";
+        _isEconomyMode = mode == "Economy";
+        CloseMenus();
+        NotifyButtonsChanged();
+        Recalculate();
+    }
+
+    public void ToggleReserve()
+    {
+        _addReserve = !_addReserve;
+        CloseMenus();
+        OnPropertyChanged(nameof(AddReserve));
+        OnPropertyChanged(nameof(ReserveBtnBg));
+        OnPropertyChanged(nameof(ReserveBtnFg));
+        OnPropertyChanged(nameof(MenuReserveLabel));
+        Recalculate();
+    }
+
+    public void ToggleToolBar()
+    {
+        IsToolBarVisible = !IsToolBarVisible;
+        CloseMenus();
+    }
+
+    public void CloseMenus()
+    {
+        if (!_isCalcMenuOpen && !_isSettingsMenuOpen)
+            return;
+
+        _isCalcMenuOpen = false;
+        _isSettingsMenuOpen = false;
+        OnPropertyChanged(nameof(IsCalcMenuOpen));
+        OnPropertyChanged(nameof(IsSettingsMenuOpen));
+        OnPropertyChanged(nameof(CalcMenuBtnBg));
+        OnPropertyChanged(nameof(SettingsMenuBtnBg));
     }
 
     public bool IsAllEmpty()
@@ -188,15 +224,15 @@ public class MainViewModel : INotifyPropertyChanged
             return;
 
         string message;
-        if (IsPowerMode)
+        if (_isPowerMode)
         {
             double powerKw = Math.Round(powerHp * HorsePowerToKw, 2, MidpointRounding.AwayFromZero);
             message = $"Автомобиль: {brand}\nМощность двигателя: {powerHp:F1} л.с. = {powerKw:F2} кВт";
         }
-        else if (IsFuelMode)
+        else if (_isFuelMode)
         {
             double baseFuel = Math.Round(consumption * distance / 100.0, 2, MidpointRounding.AwayFromZero);
-            if (AddReserve)
+            if (_addReserve)
             {
                 double totalFuel = Math.Round((consumption * distance / 100.0) * ReserveMultiplier, 2, MidpointRounding.AwayFromZero);
                 message = $"Автомобиль: {brand}\nРасход на поездку {distance:F1} км (с запасом 10%): {totalFuel:F2} л (базовый: {baseFuel:F2} л)";
@@ -209,7 +245,7 @@ public class MainViewModel : INotifyPropertyChanged
         else
         {
             string category = EvaluateEconomy(consumption);
-            if (AddReserve)
+            if (_addReserve)
             {
                 double totalFuel = Math.Round((consumption * distance / 100.0) * ReserveMultiplier, 2, MidpointRounding.AwayFromZero);
                 message = $"Автомобиль: {brand}\nЭкономичность: {category} ({consumption:F2} л/100 км)\nНа поездку {distance:F1} км с запасом 10% потребуется: {totalFuel:F2} л";
@@ -275,11 +311,20 @@ public class MainViewModel : INotifyPropertyChanged
         ResultText = $"Ошибка: {message}";
     }
 
-    private void NotifyModesChanged()
+    private void NotifyButtonsChanged()
     {
         OnPropertyChanged(nameof(IsPowerMode));
         OnPropertyChanged(nameof(IsFuelMode));
         OnPropertyChanged(nameof(IsEconomyMode));
+        OnPropertyChanged(nameof(PowerBtnBg));
+        OnPropertyChanged(nameof(PowerBtnFg));
+        OnPropertyChanged(nameof(FuelBtnBg));
+        OnPropertyChanged(nameof(FuelBtnFg));
+        OnPropertyChanged(nameof(EconomyBtnBg));
+        OnPropertyChanged(nameof(EconomyBtnFg));
+        OnPropertyChanged(nameof(MenuPowerLabel));
+        OnPropertyChanged(nameof(MenuFuelLabel));
+        OnPropertyChanged(nameof(MenuEconomyLabel));
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

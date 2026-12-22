@@ -23,9 +23,27 @@ public partial class MainWindow : Window
         LoadSettingsFromFile();
     }
 
+    private void ToggleCalcMenu_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.IsCalcMenuOpen = !_viewModel.IsCalcMenuOpen;
+    }
+
+    private void ToggleSettingsMenu_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.IsSettingsMenuOpen = !_viewModel.IsSettingsMenuOpen;
+    }
+
+    private void SelectPower_Click(object? sender, RoutedEventArgs e) => _viewModel.SelectMode("Power");
+    private void SelectFuel_Click(object? sender, RoutedEventArgs e) => _viewModel.SelectMode("Fuel");
+    private void SelectEconomy_Click(object? sender, RoutedEventArgs e) => _viewModel.SelectMode("Economy");
+    private void ToggleReserve_Click(object? sender, RoutedEventArgs e) => _viewModel.ToggleReserve();
+    private void ToggleToolBar_Click(object? sender, RoutedEventArgs e) => _viewModel.ToggleToolBar();
+
     // Сохранение текущего расчёта в results.txt и выход из программы
     private void SaveAndExit_Click(object? sender, RoutedEventArgs e)
     {
+        _viewModel.CloseMenus();
+
         if (!_viewModel.IsAllEmpty())
         {
             _viewModel.Recalculate();
@@ -52,6 +70,8 @@ public partial class MainWindow : Window
     // Модальный вызов окна настроек с передачей текущих параметров окна
     private async void MenuSettings_Click(object? sender, RoutedEventArgs e)
     {
+        _viewModel.CloseMenus();
+
         var settingsWindow = new SettingsWindow(_currentWidth, _currentBgColor);
         await settingsWindow.ShowDialog(this);
 
